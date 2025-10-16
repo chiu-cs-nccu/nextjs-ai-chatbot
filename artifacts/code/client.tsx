@@ -16,6 +16,13 @@ import {
 } from "@/components/icons";
 import { generateUUID } from "@/lib/utils";
 
+// Type declaration for Pyodide
+declare global {
+  interface Window {
+    loadPyodide: (options: { indexURL: string }) => Promise<any>;
+  }
+}
+
 const OUTPUT_HANDLERS = {
   matplotlib: `
     import io
@@ -133,7 +140,6 @@ export const codeArtifact = new Artifact<"code", Metadata>({
         }));
 
         try {
-          // @ts-expect-error - loadPyodide is not defined
           const currentPyodideInstance = await globalThis.loadPyodide({
             indexURL: "https://cdn.jsdelivr.net/pyodide/v0.23.4/full/",
           });
@@ -193,14 +199,14 @@ export const codeArtifact = new Artifact<"code", Metadata>({
               },
             ],
           }));
-        } catch (error: any) {
+        } catch (error: unknown) {
           setMetadata((metadata) => ({
             ...metadata,
             outputs: [
               ...metadata.outputs.filter((output) => output.id !== runId),
               {
                 id: runId,
-                contents: [{ type: "text", value: error.message }],
+                contents: [{ type: "text", value: error instanceof Error ? error.message : String(error) }],
                 status: "failed",
               },
             ],

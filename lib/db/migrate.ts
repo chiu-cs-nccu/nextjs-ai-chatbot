@@ -2,17 +2,22 @@ import { config } from "dotenv";
 import { drizzle } from "drizzle-orm/postgres-js";
 import { migrate } from "drizzle-orm/postgres-js/migrator";
 import postgres from "postgres";
+import { getEnvVars } from "../env";
 
 config({
   path: ".env.local",
 });
 
 const runMigrate = async () => {
-  if (!process.env.POSTGRES_URL) {
-    throw new Error("POSTGRES_URL is not defined");
+  // Skip migrations in Vercel build environment
+  if (process.env.VERCEL && process.env.VERCEL_ENV === 'production') {
+    console.log('⏭️  Skipping migrations in Vercel build environment');
+    process.exit(0);
   }
 
-  const connection = postgres(process.env.POSTGRES_URL, { max: 1 });
+  // Validate environment variables
+  const env = getEnvVars();
+  const connection = postgres(env.POSTGRES_URL, { max: 1 });
   const db = drizzle(connection);
 
   console.log("⏳ Running migrations...");

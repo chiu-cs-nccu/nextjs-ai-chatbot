@@ -19,6 +19,7 @@ import type { VisibilityType } from "@/components/visibility-selector";
 import { ChatSDKError } from "../errors";
 import type { AppUsage } from "../usage";
 import { generateUUID } from "../utils";
+import { getEnvVars } from "../env";
 import {
   type Chat,
   chat,
@@ -38,8 +39,9 @@ import { generateHashedPassword } from "./utils";
 // use the Drizzle adapter for Auth.js / NextAuth
 // https://authjs.dev/reference/adapter/drizzle
 
-// biome-ignore lint: Forbidden non-null assertion.
-const client = postgres(process.env.POSTGRES_URL!);
+// Initialize database connection with validated environment variables
+const env = getEnvVars();
+const client = postgres(env.POSTGRES_URL);
 const db = drizzle(client);
 
 export async function getUser(email: string): Promise<User[]> {

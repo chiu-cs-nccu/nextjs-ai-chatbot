@@ -22,10 +22,21 @@ import { ImageEditor } from "./image-editor";
 import { SpreadsheetEditor } from "./sheet-editor";
 import { Editor } from "./text-editor";
 
+type DocumentResult = {
+  id: string;
+  title: string;
+  kind: string;
+};
+
+type DocumentArgs = {
+  title: string;
+  kind: string;
+};
+
 type DocumentPreviewProps = {
   isReadonly: boolean;
-  result?: any;
-  args?: any;
+  result?: DocumentResult;
+  args?: DocumentArgs;
 };
 
 export function DocumentPreview({
@@ -149,7 +160,7 @@ const PureHitboxLayer = ({
   setArtifact,
 }: {
   hitboxRef: React.RefObject<HTMLDivElement>;
-  result: any;
+  result: DocumentResult;
   setArtifact: (
     updaterFn: UIArtifact | ((currentArtifact: UIArtifact) => UIArtifact)
   ) => void;
